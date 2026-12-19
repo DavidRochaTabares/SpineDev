@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SPINEDEV_WHATSAPP_NUMBER } from '../utils/booking';
 
 export default function WhatsAppButton() {
   const [isVisible, setIsVisible] = useState(false);
@@ -21,11 +22,10 @@ export default function WhatsAppButton() {
     return () => clearTimeout(timer);
   }, []);
 
-  const whatsappNumber = "573058260893";
   const whatsappMessage = encodeURIComponent(
     "¡Hola! Me gustaría obtener más información sobre sus servicios de desarrollo."
   );
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+  const whatsappUrl = `https://wa.me/${SPINEDEV_WHATSAPP_NUMBER}?text=${whatsappMessage}`;
 
   return (
     <AnimatePresence>

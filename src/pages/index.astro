@@ -14,7 +14,7 @@ import AboutSpineDev from '../components/spinedev/AboutSpineDev';
 import FAQSection from '../components/spinedev/FAQSection';
 import CTAFinal from '../components/spinedev/CTAFinal';
 import SolutionsSection from '../components/solutions/SolutionsSection';
-import GlobalBookingModal from '../components/GlobalBookingModal';
+import PortfolioSpineDev from '../components/spinedev/PortfolioSpineDev';
 
 const title = "SpineDev - Desarrollo de Software, Automatización e IA";
 const description = "Agencia boutique especializada en desarrollo de software a medida, automatizaciones inteligentes e integración de IA para empresas que buscan eficiencia y crecimiento.";
@@ -60,6 +60,7 @@ const keywords = "desarrollo de software, automatización, inteligencia artifici
   <main>
     <HeroSpineDev client:load />
     <SolutionsSection client:idle />
+    <PortfolioSpineDev client:load />
     <WhySpineDev client:visible />
     <TechnologiesSpineDev client:visible />
     <AboutSpineDev client:visible />
@@ -70,7 +71,6 @@ const keywords = "desarrollo de software, automatización, inteligencia artifici
   <ChatWidget client:load language="es" />
   <PWAInstallPrompt client:load />
   <ScrollToTop client:load />
-  <GlobalBookingModal client:load />
 </body>
 </html>
 

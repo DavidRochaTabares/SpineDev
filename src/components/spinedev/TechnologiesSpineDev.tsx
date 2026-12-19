@@ -2,58 +2,39 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { useTranslation } from "../../hooks/useTranslation";
+import { getTechLogo } from "../../data/technologyLogos";
 import { ArrowRight } from "lucide-react";
-import { openBookingModal } from "../../utils/bookingModal";
+import { getBookingWhatsAppUrl } from "../../utils/booking";
 
 const techCategories = [
   {
     id: "frontend",
     title: "Frontend",
-    technologies: [
-      { name: "React", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
-      { name: "Next.js", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" },
-      { name: "Astro", logo: "https://astro.build/assets/press/astro-icon-dark.svg" },
-      { name: "TailwindCSS", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" },
-    ],
+    technologies: ["React", "Next.js", "Astro", "TailwindCSS"],
   },
   {
     id: "backend",
     title: "Backend",
-    technologies: [
-      { name: "Node.js", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" },
-      { name: "Python", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
-      { name: "TypeScript", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" },
-      { name: "PostgreSQL", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" },
-    ],
+    technologies: ["Node.js", "Python", "TypeScript", "PostgreSQL"],
   },
   {
     id: "cloud",
     title: "Cloud & DevOps",
-    technologies: [
-      { name: "AWS", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" },
-      { name: "Docker", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" },
-      { name: "GitHub", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" },
-      { name: "Supabase", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/supabase/supabase-original.svg" },
-    ],
+    technologies: ["AWS", "Docker", "GitHub", "Supabase"],
   },
   {
     id: "ai",
     title: "Inteligencia Artificial",
-    technologies: [
-      { name: "OpenAI", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
-      { name: "LangChain", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
-      { name: "TensorFlow", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg" },
-      { name: "Automation", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" },
-    ],
+    technologies: ["OpenAI", "LangChain", "TensorFlow", "Automation"],
   },
 ];
 
 function TechGrid({ technologies }: { technologies: typeof techCategories[0]['technologies'] }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-      {technologies.map((tech, i) => (
+      {technologies.map((name, i) => (
         <motion.div
-          key={tech.name}
+          key={name}
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: i * 0.1 }}
@@ -61,19 +42,19 @@ function TechGrid({ technologies }: { technologies: typeof techCategories[0]['te
         >
           <div className="flex flex-col items-center gap-3 bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg transition-all duration-300">
             <img
-              src={tech.logo}
-              alt={tech.name}
+              src={getTechLogo(name)}
+              alt={name}
               className={`w-16 h-16 object-contain group-hover:scale-110 transition-transform duration-300 ${
-                tech.name === "GitHub" || tech.name === "AWS" || tech.name === "Astro"
+                name === "GitHub" || name === "Astro"
                   ? "dark:brightness-0 dark:invert"
-                  : ""
+                  : name === "AWS" ? "dark:bg-white dark:rounded-md dark:p-1" : ""
               }`}
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
             />
             <span className="font-semibold text-sm text-center text-gray-900 dark:text-white">
-              {tech.name}
+              {name}
             </span>
           </div>
         </motion.div>
@@ -166,13 +147,15 @@ export default function TechnologiesSpineDev() {
           <p className="text-lg text-gray-600 dark:text-gray-400 italic max-w-2xl mx-auto mb-8">
             "{t.spinedev.technologies.quote}"
           </p>
-          <button
-            onClick={openBookingModal}
+          <a
+            href={getBookingWhatsAppUrl(language)}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-3 px-8 py-4 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-lg font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
           >
             {language === 'es' ? '¡Construyamos algo increíble!' : 'Let\'s build something amazing!'}
             <ArrowRight className="w-6 h-6" />
-          </button>
+          </a>
         </motion.div>
       </div>
     </section>

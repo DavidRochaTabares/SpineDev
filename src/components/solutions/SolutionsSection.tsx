@@ -7,7 +7,7 @@ import SolutionCard from './SolutionCard';
 import SolutionModal from './SolutionModal';
 import SolutionsSectionMobile from './SolutionsSectionMobile';
 import type { Solution } from '../../data/spinedev/solutions.types';
-import { openBookingModal } from '../../utils/bookingModal';
+import { getBookingWhatsAppUrl } from '../../utils/booking';
 import * as LucideIcons from 'lucide-react';
 
 // Mapeo de tipos de demo a IDs de soluciones
@@ -270,15 +270,17 @@ export default function SolutionsSection() {
                   ? 'Cada proyecto es único. Cuéntanos tu idea y crearemos la solución que necesitas.' 
                   : 'Every project is unique. Tell us your idea and we\'ll create the solution you need.'}
               </p>
-              <button
-                onClick={openBookingModal}
+              <a
+                href={getBookingWhatsAppUrl(language)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 px-10 py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-xl font-bold rounded-xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300"
               >
                 {language === 'es' ? '¡Cuéntanos tu proyecto!' : 'Tell us about your project!'}
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
-              </button>
+              </a>
             </div>
           </motion.div>
         </div>

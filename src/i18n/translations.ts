@@ -105,6 +105,7 @@ export const translations = {
         title: "Nuestro",
         titleHighlight: "portafolio",
         subtitle: "Proyectos que demuestran nuestra experiencia y compromiso con la calidad",
+        features: "Funcionalidades",
         coming: "Próximamente nuevos proyectos y casos de éxito.",
         meanwhile: "Mientras tanto, puedes",
         schedule: "agendar una consultoría",
@@ -146,14 +147,14 @@ export const translations = {
         benefit2: "Propuesta de solución personalizada",
         benefit3: "Estimación de tiempo y costo",
         benefit4: "Sin compromiso",
-        button: "Agendar Ahora",
-        whatsapp: "O escríbenos por WhatsApp: +57 305 826 0893",
+        button: "Agendar por WhatsApp",
+        whatsapp: "Escríbenos por WhatsApp: +57 323 264 9788",
         free: "Primera consulta 100% gratis"
       },
       booking: {
         title: "Agenda una consulta gratuita",
-        description: "Reserva una reunión de 30 minutos para conversar sobre tu proyecto y descubrir cómo podemos ayudarte.",
-        button: "Agendar cita",
+        description: "Escríbenos por WhatsApp para coordinar una reunión de 30 minutos, conversar sobre tu proyecto y descubrir cómo podemos ayudarte.",
+        button: "Agendar por WhatsApp",
         benefits: [
           "30 minutos de consultoría",
           "Sin compromiso",
@@ -268,6 +269,7 @@ export const translations = {
         title: "Our",
         titleHighlight: "portfolio",
         subtitle: "Projects that demonstrate our experience and commitment to quality",
+        features: "Features",
         coming: "New projects and success stories coming soon.",
         meanwhile: "Meanwhile, you can",
         schedule: "schedule a consultation",
@@ -309,14 +311,14 @@ export const translations = {
         benefit2: "Personalized solution proposal",
         benefit3: "Time and cost estimation",
         benefit4: "No commitment",
-        button: "Schedule Now",
-        whatsapp: "Or message us on WhatsApp: +57 305 826 0893",
+        button: "Schedule via WhatsApp",
+        whatsapp: "Message us on WhatsApp: +57 323 264 9788",
         free: "First consultation 100% free"
       },
       booking: {
         title: "Book a Free Consultation",
-        description: "Schedule a 30-minute meeting to discuss your project and explore how SpineDev can help.",
-        button: "Book a Meeting",
+        description: "Message us on WhatsApp to arrange a 30-minute meeting, discuss your project and explore how SpineDev can help.",
+        button: "Schedule via WhatsApp",
         benefits: [
           "30-minute consultation",
           "No commitment",

@@ -1,12 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { RotateCcw } from 'lucide-react';
 import ChatInterface from './shared/ChatInterface';
 import MessageBubble from './shared/MessageBubble';
-import TypingIndicator from './shared/TypingIndicator';
 import SuggestedQuestions from './shared/SuggestedQuestions';
 import ChatInput from './shared/ChatInput';
 import DemoCTA from './shared/DemoCTA';
-import { getOpenAIService, type ChatMessage } from '../../services/openaiService';
 import { 
   initialSuggestedQuestions, 
   welcomeMessage,
@@ -26,21 +24,14 @@ interface AiAssistantDemoProps {
   language?: 'es' | 'en';
 }
 
-const FALLBACK_MESSAGE = {
-  es: "Actualmente la demostración no está disponible. Por favor intenta nuevamente en unos momentos.",
-  en: "Currently the demonstration is not available. Please try again in a few moments."
-};
-
 export default function AiAssistantDemo({ language = 'es' }: AiAssistantDemoProps) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [isTyping, setIsTyping] = useState(false);
   const [suggestedQuestions, setSuggestedQuestions] = useState<SuggestedQuestion[]>(initialSuggestedQuestions);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [showCTA, setShowCTA] = useState(false);
   const [interactionCount, setInteractionCount] = useState(0);
-  const [useFallback, setUseFallback] = useState(false);
-  const [conversationHistory, setConversationHistory] = useState<ChatMessage[]>([]);
   const [enableAutoScroll, setEnableAutoScroll] = useState(false);
+  const nextMessageId = useRef(0);
 
   useEffect(() => {
     demoTracking.track('ai');
@@ -54,7 +45,7 @@ export default function AiAssistantDemo({ language = 'es' }: AiAssistantDemoProp
 
   const addMessage = (text: string, isUser: boolean) => {
     const newMessage: Message = {
-      id: Date.now().toString(),
+      id: String(nextMessageId.current++),
       text,
       isUser,
       timestamp: new Date().toLocaleTimeString('es-ES', { 
@@ -69,54 +60,19 @@ export default function AiAssistantDemo({ language = 'es' }: AiAssistantDemoProp
     addMessage(text, false);
   };
 
-  const handleSendMessage = async (userMessage: string) => {
+  const handleSendMessage = (userMessage: string) => {
     addMessage(userMessage, true);
     setShowSuggestions(false);
-    setIsTyping(true);
     
     const newInteractionCount = interactionCount + 1;
     setInteractionCount(newInteractionCount);
 
-    // Agregar mensaje del usuario al historial
-    const newUserMessage: ChatMessage = {
-      role: 'user',
-      content: userMessage
-    };
-    setConversationHistory(prev => [...prev, newUserMessage]);
+    const response = findResponse(userMessage, language);
+    addAssistantMessage(response.response[language]);
 
-    try {
-      const openAIService = getOpenAIService();
-      
-      if (!openAIService.isConfigured() || useFallback) {
-        throw new Error('API no configurada o usando fallback');
-      }
-
-      const response = await openAIService.sendMessage(userMessage, conversationHistory, language);
-      
-      setIsTyping(false);
-      addAssistantMessage(response);
-
-      // Agregar respuesta del asistente al historial
-      const assistantMessage: ChatMessage = {
-        role: 'assistant',
-        content: response
-      };
-      setConversationHistory(prev => [...prev, assistantMessage]);
-
-    } catch (error) {
-      console.error('Error al obtener respuesta:', error);
-      setIsTyping(false);
-      setUseFallback(true);
-      
-      // Usar respuesta de fallback del sistema de datos
-      const fallbackData = findResponse(userMessage, language);
-      addAssistantMessage(fallbackData.response[language]);
-      
-      // Actualizar preguntas sugeridas si hay followUp
-      if (fallbackData.followUpQuestions && fallbackData.followUpQuestions.length > 0) {
-        setSuggestedQuestions(fallbackData.followUpQuestions);
-        setShowSuggestions(true);
-      }
+    if (response.followUpQuestions?.length) {
+      setSuggestedQuestions(response.followUpQuestions);
+      setShowSuggestions(true);
     }
 
     checkForCTA(newInteractionCount, userMessage);
@@ -149,9 +105,6 @@ export default function AiAssistantDemo({ language = 'es' }: AiAssistantDemoProp
     setShowSuggestions(true);
     setShowCTA(false);
     setInteractionCount(0);
-    setIsTyping(false);
-    setConversationHistory([]);
-    setUseFallback(false);
     
     setTimeout(() => {
       addAssistantMessage(welcomeMessage[language]);
@@ -190,7 +143,6 @@ export default function AiAssistantDemo({ language = 'es' }: AiAssistantDemoProp
         chatInput={
           <ChatInput
             onSendMessage={handleSendMessage}
-            disabled={isTyping}
             placeholder={language === 'es' ? 'Escribe tu pregunta...' : 'Type your question...'}
           />
         }
@@ -204,9 +156,7 @@ export default function AiAssistantDemo({ language = 'es' }: AiAssistantDemoProp
           />
         ))}
 
-        {isTyping && <TypingIndicator />}
-
-        {showSuggestions && !isTyping && messages.length > 0 && (
+        {showSuggestions && messages.length > 0 && (
           <SuggestedQuestions
             questions={suggestedQuestions}
             onQuestionClick={handleQuestionClick}

@@ -3,12 +3,12 @@ import { createPortal } from 'react-dom';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from '../hooks/useTranslation';
-import { openBookingModal } from '../utils/bookingModal';
+import { getBookingWhatsAppUrl } from '../utils/booking';
 
 export default function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   useEffect(() => {
     setMounted(true);
@@ -17,6 +17,7 @@ export default function MobileMenu() {
   const menuItems = [
     { href: '#inicio', label: t.navigation.home },
     { href: '#soluciones', label: t.navigation.services },
+    { href: '#portafolio', label: t.navigation.portfolio },
     { href: '#tecnologias', label: t.navigation.technologies },
     { href: '#sobre-spinedev', label: t.navigation.about },
     { href: '#faq', label: t.navigation.faq },
@@ -37,7 +38,7 @@ export default function MobileMenu() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setIsOpen(false)}
-            className="fixed inset-0 bg-black/40 z-[110] md:hidden"
+            className="fixed inset-0 bg-black/40 z-[110] lg:hidden"
             style={{ top: '64px' }}
           />
 
@@ -50,7 +51,7 @@ export default function MobileMenu() {
               height: { type: 'spring', stiffness: 400, damping: 35 },
               opacity: { duration: 0.2 }
             }}
-            className="fixed left-0 right-0 bg-white dark:bg-gray-950 shadow-lg z-[120] md:hidden border-b border-gray-200 dark:border-gray-800 overflow-hidden"
+            className="fixed left-0 right-0 bg-white dark:bg-gray-950 shadow-lg z-[120] lg:hidden border-b border-gray-200 dark:border-gray-800 overflow-hidden"
             style={{ top: '64px' }}
           >
               <nav className="container mx-auto px-4 py-5">
@@ -99,15 +100,15 @@ export default function MobileMenu() {
                   }}
                   className="max-w-md mx-auto"
                 >
-                  <button
-                    onClick={() => {
-                      handleLinkClick();
-                      openBookingModal();
-                    }}
+                  <a
+                    href={getBookingWhatsAppUrl(language)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleLinkClick}
                     className="block w-full px-6 py-3.5 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-lg text-center font-bold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-95"
                   >
                     {t.navigation.cta}
-                  </button>
+                  </a>
                 </motion.div>
               </nav>
             </motion.div>
@@ -121,7 +122,7 @@ export default function MobileMenu() {
       {/* Botón hamburguesa - solo visible en móvil */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="md:hidden p-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+        className="lg:hidden p-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
         aria-label="Toggle menu"
       >
         {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

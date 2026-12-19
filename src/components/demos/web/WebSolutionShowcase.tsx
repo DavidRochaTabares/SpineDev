@@ -8,7 +8,7 @@ import DashboardMockup from './mockups/DashboardMockup';
 import PortalMockup from './mockups/PortalMockup';
 import SaaSMockup from './mockups/SaaSMockup';
 import { demoTracking } from '../../../services/demoTracking';
-import { openBookingModal } from '../../../utils/bookingModal';
+import { getBookingWhatsAppUrl } from '../../../utils/booking';
 
 interface WebSolutionShowcaseProps {
   language?: 'es' | 'en';
@@ -179,15 +179,17 @@ export default function WebSolutionShowcase({ language = 'es' }: WebSolutionShow
             ? '¿Listo para construir tu solución digital?'
             : 'Ready to build your digital solution?'}
         </p>
-        <button
-          onClick={openBookingModal}
+        <a
+          href={getBookingWhatsAppUrl(language)}
+          target="_blank"
+          rel="noopener noreferrer"
           className={`inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r ${currentSolution.gradient} text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all`}
         >
           {language === 'es' ? 'Solicitar Consultoría Gratis' : 'Request Free Consultation'}
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
           </svg>
-        </button>
+        </a>
       </div>
     </div>
   );

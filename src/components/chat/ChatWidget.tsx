@@ -1,28 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Loader2 } from 'lucide-react';
-import type { ChatMessage, ConversationContext, LeadCaptureData } from '../../types/lead.types';
+import { MessageCircle, X, Send } from 'lucide-react';
+import type { ChatMessage, ConversationContext } from '../../types/lead.types';
 import { demoTracking } from '../../services/demoTracking';
-import { getOpenAIService } from '../../services/openaiService';
+import { getProjectReply, projectTopics, PROJECT_CHAT_LIMIT } from '../../data/spinedev/projectAdvisor';
 import LeadCaptureForm from './LeadCaptureForm';
-import BookingModal from '../BookingModal';
-
-const CHAT_SYSTEM_PROMPT = `You are a project advisor for SpineDev, a Colombian software development company.
-
-Your goal is:
-1. Understand what the user wants to build in a natural and conversational way
-2. Ask follow-up questions when necessary to clarify
-3. After 2-3 exchanges, offer to schedule a call or continue via WhatsApp
-
-IMPORTANT LANGUAGE RULE:
-- Detect the language the user is writing in (Spanish or English)
-- ALWAYS respond in the SAME language the user is using
-- If user writes in Spanish, respond in Spanish
-- If user writes in English, respond in English
-- Maintain consistency throughout the conversation
-
-Keep responses concise (maximum 3-4 lines). Be friendly but professional.
-Do NOT use emojis in your responses.`;
+import { getProjectWhatsAppUrl } from '../../utils/booking';
 
 interface ChatWidgetProps {
   language?: 'es' | 'en';
@@ -33,10 +16,8 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [showLeadCapture, setShowLeadCapture] = useState(false);
   const [leadSubmitted, setLeadSubmitted] = useState(false);
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [context, setContext] = useState<ConversationContext>({
     visitedDemos: [],
     language,
@@ -44,11 +25,13 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
   });
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const projectMessages = messages.filter(message => message.role === 'user').map(message => message.content);
+  const hasReachedLimit = context.messageCount >= PROJECT_CHAT_LIMIT;
 
   // Leer idioma de localStorage y escuchar cambios
   useEffect(() => {
     const savedLang = localStorage.getItem('language') as 'es' | 'en' | null;
-    if (savedLang) {
+    if (savedLang === 'es' || savedLang === 'en') {
       setLanguage(savedLang);
       setContext(prev => ({ ...prev, language: savedLang }));
     }
@@ -65,16 +48,15 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
   }, []);
 
   useEffect(() => {
-    if (isOpen && messages.length === 0) {
-      // Initial greeting
+    if (isOpen) {
       const greeting: ChatMessage = {
         role: 'assistant',
         content: language === 'es' 
-          ? 'Hola\n\nCuéntame brevemente qué te gustaría construir o mejorar.'
-          : 'Hi\n\nTell me briefly what you\'re looking to build or improve.',
+          ? '¡Hola! Soy el asistente de SpineDev. Cuéntame qué te gustaría construir o mejorar, o elige uno de nuestros servicios. Después de tres mensajes podrás continuar con el equipo por WhatsApp.'
+          : 'Hi! I am SpineDev’s project assistant. Tell me what you would like to build or improve, or choose one of our services. After three messages, you can continue with our team on WhatsApp.',
         timestamp: Date.now()
       };
-      setMessages([greeting]);
+      setMessages(prev => prev.length <= 1 ? [greeting] : prev);
 
       // Load visited demos
       const visited = demoTracking.getVisited();
@@ -84,92 +66,39 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, showLeadCapture, leadSubmitted]);
 
-  const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+  const handleSend = (text = input) => {
+    if (!text.trim() || hasReachedLimit) return;
 
     const userMessage: ChatMessage = {
       role: 'user',
-      content: input.trim(),
+      content: text.trim(),
       timestamp: Date.now()
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    const newMessageCount = context.messageCount + 1;
+    const reply = getProjectReply(userMessage.content, language, newMessageCount, context.detectedService);
+
+    setMessages(prev => [
+      ...prev,
+      userMessage,
+      { role: 'assistant', content: reply.content, timestamp: Date.now() }
+    ]);
     setInput('');
-    setIsLoading(true);
-
-    // Save first user request
-    if (!context.userRequest) {
-      setContext(prev => ({ ...prev, userRequest: userMessage.content }));
-    }
-
-    try {
-      const openAIService = getOpenAIService();
-      
-      const conversationHistory = messages.map(m => ({
-        role: m.role as 'user' | 'assistant',
-        content: m.content
-      }));
-
-      const responseText = await openAIService.sendMessageWithPrompt(
-        userMessage.content,
-        conversationHistory,
-        CHAT_SYSTEM_PROMPT
-      );
-
-      const assistantMessage: ChatMessage = {
-        role: 'assistant',
-        content: responseText,
-        timestamp: Date.now()
-      };
-
-      setMessages(prev => [...prev, assistantMessage]);
-
-      // Update context
-      const newMessageCount = context.messageCount + 1;
-      
-      // Concatenar todos los mensajes del usuario para tener un resumen completo
-      const allUserMessages = [...messages, userMessage]
-        .filter(m => m.role === 'user')
-        .map(m => m.content)
-        .join(' | ');
-      
-      setContext(prev => ({
-        ...prev,
-        messageCount: newMessageCount,
-        userRequest: userMessage.content,
-        projectSummary: allUserMessages
-      }));
-
-      // Show lead capture after 3 exchanges
-      if (newMessageCount >= 3) {
-        setTimeout(() => setShowLeadCapture(true), 1500);
-      }
-
-    } catch (error) {
-      console.error('Chat error:', error);
-      const errorMessage: ChatMessage = {
-        role: 'assistant',
-        content: language === 'es' 
-          ? 'Lo siento, hubo un error. Por favor intenta de nuevo.'
-          : 'Sorry, there was an error. Please try again.',
-        timestamp: Date.now()
-      };
-      setMessages(prev => [...prev, errorMessage]);
-    } finally {
-      setIsLoading(false);
-    }
+    setContext(prev => ({
+      ...prev,
+      messageCount: newMessageCount,
+      detectedService: reply.service,
+      userRequest: prev.userRequest ?? userMessage.content,
+      projectSummary: [...projectMessages, userMessage.content].join(' | ')
+    }));
   };
 
   const handleLeadSubmit = () => {
     // El guardado lo hace LeadCaptureForm directamente
     setLeadSubmitted(true);
     setShowLeadCapture(false);
-  };
-
-  const handleBooking = () => {
-    setIsBookingOpen(true);
   };
 
   return (
@@ -211,6 +140,7 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
               
               <button
                 onClick={() => setIsOpen(true)}
+                aria-label={language === 'es' ? 'Abrir asistente de proyectos' : 'Open project assistant'}
                 className="relative w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r from-primary-600 to-blue-600 text-white rounded-full shadow-lg hover:shadow-2xl transition-all flex items-center justify-center hover:scale-110"
               >
                 <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -244,6 +174,7 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
               </div>
               <button
                 onClick={() => setIsOpen(false)}
+                aria-label={language === 'es' ? 'Cerrar asistente' : 'Close assistant'}
                 className="text-white/80 hover:text-white transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -264,32 +195,34 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white'
                     }`}
                   >
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                   </div>
                 </div>
               ))}
 
-              {isLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
-                    <Loader2 className="w-5 h-5 animate-spin text-gray-600 dark:text-gray-400" />
-                  </div>
+              {context.messageCount === 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {projectTopics.map(topic => (
+                    <button
+                      key={topic.es}
+                      type="button"
+                      onClick={() => handleSend(topic[language])}
+                      className="rounded-full border border-primary-200 dark:border-primary-700 px-3 py-1.5 text-xs font-medium text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/40 transition-colors"
+                    >
+                      {topic[language]}
+                    </button>
+                  ))}
                 </div>
               )}
 
-              {/* Booking Quick Option - Mostrar después del segundo mensaje */}
-              {context.messageCount >= 2 && !showLeadCapture && !leadSubmitted && (
-                <div className="flex justify-center px-4 py-2">
-                  <motion.button
-                    onClick={handleBooking}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-secondary-500 to-secondary-600 hover:from-secondary-600 hover:to-secondary-700 text-white rounded-lg shadow-md hover:shadow-lg transition-all duration-200 text-sm font-semibold"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    {language === 'es' ? 'Agenda una reunión gratis' : 'Schedule a free meeting'}
-                  </motion.button>
-                </div>
+              {hasReachedLimit && !showLeadCapture && !leadSubmitted && (
+                <button
+                  type="button"
+                  onClick={() => setShowLeadCapture(true)}
+                  className="text-sm text-primary-700 dark:text-primary-300 hover:underline"
+                >
+                  {language === 'es' ? 'Prefiero dejar mis datos de contacto' : 'I prefer to share my contact details'}
+                </button>
               )}
 
               {/* Lead Capture Form */}
@@ -305,42 +238,47 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
               {/* Success Message */}
               {leadSubmitted && (
                 <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
-                  <p className="text-sm text-green-800 dark:text-green-200 font-medium mb-3">
+                  <p className="text-sm text-green-800 dark:text-green-200 font-medium">
                     {language === 'es' 
                       ? 'Perfecto. Hemos recibido tu información. Un especialista de SpineDev se pondrá en contacto contigo.'
                       : 'Perfect. We\'ve received your information. A SpineDev specialist will contact you.'}
                   </p>
-                  <motion.button
-                    onClick={handleBooking}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full bg-gradient-to-r from-secondary-500 to-secondary-600 hover:from-secondary-600 hover:to-secondary-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 text-sm shadow-md hover:shadow-lg flex items-center justify-center gap-2"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    {language === 'es' ? 'Agendar reunión ahora' : 'Schedule meeting now'}
-                  </motion.button>
                 </div>
               )}
 
               <div ref={messagesEndRef} />
             </div>
 
+            <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+              <a
+                href={getProjectWhatsAppUrl(language, projectMessages)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors text-sm font-semibold"
+              >
+                <MessageCircle className="w-4 h-4" />
+                {language === 'es' ? 'Continuar por WhatsApp' : 'Continue on WhatsApp'}
+              </a>
+            </div>
+
             {/* Input */}
-            {!showLeadCapture && !leadSubmitted && (
+            {!hasReachedLimit && (
               <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                    onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && handleSend()}
                     placeholder={language === 'es' ? 'Escribe tu mensaje...' : 'Type your message...'}
                     className="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 text-base text-gray-900 dark:text-white"
-                    disabled={isLoading}
+                    maxLength={500}
+                    aria-label={language === 'es' ? 'Mensaje' : 'Message'}
                   />
                   <button
-                    onClick={handleSend}
-                    disabled={isLoading || !input.trim()}
+                    onClick={() => handleSend()}
+                    disabled={!input.trim()}
+                    aria-label={language === 'es' ? 'Enviar mensaje' : 'Send message'}
                     className="bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white p-2 rounded-lg transition-colors"
                   >
                     <Send className="w-5 h-5" />
@@ -352,8 +290,6 @@ export default function ChatWidget({ language: initialLanguage = 'es' }: ChatWid
         )}
       </AnimatePresence>
 
-      {/* Booking Modal */}
-      <BookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
     </>
   );
 }
