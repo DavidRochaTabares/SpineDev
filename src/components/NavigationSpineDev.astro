@@ -2,6 +2,7 @@
 import ThemeToggle from './ThemeToggle';
 import LanguageSelector from './LanguageSelector';
 import MobileMenu from './MobileMenu';
+import { getBookingWhatsAppUrl } from '../utils/booking';
 ---
 
 <nav class="fixed top-0 left-0 right-0 z-[100] bg-white/80 dark:bg-gray-950/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
@@ -14,12 +15,15 @@ import MobileMenu from './MobileMenu';
         </a>
       </div>
       
-      <div class="hidden md:flex items-center space-x-6">
+      <div class="hidden lg:flex items-center space-x-4 xl:space-x-6">
         <a href="#inicio" class="nav-link text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors" data-i18n="navigation.home">
           Inicio
         </a>
         <a href="#soluciones" class="nav-link text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors" data-i18n="navigation.services">
           Servicios
+        </a>
+        <a href="#portafolio" class="nav-link text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors" data-i18n="navigation.portfolio">
+          Portafolio
         </a>
         <a href="#tecnologias" class="nav-link text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors" data-i18n="navigation.technologies">
           Tecnologías
@@ -32,16 +36,19 @@ import MobileMenu from './MobileMenu';
         </a>
       </div>
 
-      <div class="flex items-center gap-6">
+      <div class="flex items-center gap-4 xl:gap-6">
         <LanguageSelector client:load />
         <ThemeToggle client:load />
-        <button 
+        <a
           id="nav-booking-btn"
-          class="nav-cta hidden md:inline-flex px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
+          href={getBookingWhatsAppUrl('es')}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-cta hidden lg:inline-flex px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
           data-i18n="navigation.cta"
         >
           Hablemos
-        </button>
+        </a>
         <MobileMenu client:load />
       </div>
     </div>
@@ -50,6 +57,7 @@ import MobileMenu from './MobileMenu';
 
 <script>
   import { translations } from '../i18n/translations';
+  import { getBookingWhatsAppUrl } from '../utils/booking';
   
   if (typeof window !== 'undefined') {
     // Función para determinar si es de noche basándose en la hora local
@@ -70,6 +78,7 @@ import MobileMenu from './MobileMenu';
     function updateNavigationText() {
       const language = (localStorage.getItem('language') as 'es' | 'en') || 'es';
       const t = translations[language];
+      document.getElementById('nav-booking-btn')?.setAttribute('href', getBookingWhatsAppUrl(language));
       
       document.querySelectorAll('.nav-link, .nav-cta').forEach((element) => {
         const key = element.getAttribute('data-i18n');
@@ -89,13 +98,5 @@ import MobileMenu from './MobileMenu';
     updateNavigationText();
     
     window.addEventListener('languageChange', updateNavigationText);
-    
-    // Listener para el botón de agendamiento en la navegación
-    const navBookingBtn = document.getElementById('nav-booking-btn');
-    if (navBookingBtn) {
-      navBookingBtn.addEventListener('click', () => {
-        window.dispatchEvent(new Event('openBookingModal'));
-      });
-    }
   }
 </script>

@@ -1,6 +1,6 @@
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { useRef, useState } from 'react';
-import { Smartphone, Play, Github, X, Image as ImageIcon, Globe, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Smartphone, Play, Github, X, Image as ImageIcon, Globe, ChevronLeft, ChevronRight, Car, Plane } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 
 // ============================================================
@@ -20,11 +20,14 @@ interface Project {
   };
   icon: typeof Smartphone | typeof Globe;
   screenshots: (string | null)[];
+  screenshotLayout?: 'landscape';
+  screenshotLabels?: { es: string; en: string }[];
+  screenshotNote?: { es: string; en: string };
   videoUrl: string | null;
   githubUrl?: string;
   liveUrl?: string;
   technologies: string[];
-  features: string[];
+  features: string[] | { es: string[]; en: string[] };
 }
 
 const PROJECTS: Project[] = [
@@ -70,53 +73,123 @@ const PROJECTS: Project[] = [
     ],
   },
   {
-    id: 'spinedev',
-    name: 'SpineDev',
+    id: 'central-automotriz',
+    name: 'IA Central Automotriz',
     subtitle: {
-      es: 'Landing Page & Booking System',
-      en: 'Landing Page & Booking System'
+      es: 'Portal web y sistema de gestión de taller',
+      en: 'Website & Workshop Management System',
     },
     description: {
-      es: 'Sitio web profesional para agencia de desarrollo con sistema de reservas integrado, modal de demostración interactivo, secciones dinámicas y diseño responsive moderno.',
-      en: 'Professional website for development agency with integrated booking system, interactive demo modal, dynamic sections and modern responsive design.'
+      es: 'Solución integral para un taller automotriz que conecta un portal público de repuestos, servicios y agendamiento de citas con un sistema administrativo para gestionar la operación, desde la recepción de vehículos y las órdenes de trabajo hasta inventario, cotizaciones, ventas y reportes.',
+      en: 'An integrated solution for an automotive workshop that connects a public parts, services and appointment portal with an administration system for vehicle intake, work orders, inventory, quotes, sales and reporting.',
     },
-    icon: Globe,
-    screenshots: [],
-    videoUrl: '/video%20demo%20spinedev%20corregido.mp4',
-    liveUrl: 'https://spinedev.pro',
-    technologies: [
-      'Astro',
-      'React',
-      'TypeScript',
-      'Tailwind CSS',
-      'Framer Motion',
-      'Lucide React',
-      'Supabase',
-      'Google Calendar API',
-      'OpenAI API',
+    icon: Car,
+    screenshots: [
+      '/projects/central-portal.webp',
+      '/projects/central-booking.webp',
+      '/projects/central-dashboard.webp',
+      '/projects/central-work-orders.webp',
     ],
-    features: [
-      'Responsive Design',
-      'Booking System',
-      'Interactive Demos',
-      'Dark Mode',
-      'i18n (ES/EN)',
-      'AI Integration',
+    screenshotLayout: 'landscape',
+    screenshotLabels: [
+      { es: 'Portal web', en: 'Public website' },
+      { es: 'Agendamiento de citas', en: 'Appointment booking' },
+      { es: 'Panel administrativo', en: 'Administration dashboard' },
+      { es: 'Órdenes de trabajo', en: 'Work orders' },
     ],
+    screenshotNote: {
+      es: 'Capturas y video de la aplicación en un entorno de demostración con datos de ejemplo.',
+      en: 'Application screenshots and video from a demonstration environment with sample data.',
+    },
+    videoUrl: '/projects/central-demo.mp4',
+    technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Framer Motion'],
+    features: {
+      es: ['Catálogo de repuestos', 'Agenda de citas', 'Órdenes de trabajo', 'CRM de clientes y vehículos', 'Inventario', 'Gestión financiera', 'PWA', 'Control de acceso por roles'],
+      en: ['Parts catalogue', 'Appointment booking', 'Work orders', 'Customer and vehicle CRM', 'Inventory', 'Financial management', 'PWA', 'Role-based access'],
+    },
+  },
+  {
+    id: 'facturacion-aires',
+    name: 'Facturación Aires',
+    subtitle: {
+      es: 'Plataforma de gestión para una agencia de viajes',
+      en: 'Travel Agency Management Platform',
+    },
+    description: {
+      es: 'Plataforma para Aires y Destinos que centraliza la gestión de vuelos, hoteles, transporte, préstamos y otros servicios. Incluye administración de empresas y proveedores, control de costos y valores a cobrar, movimientos bancarios, reportes y un portal de solicitudes para clientes.',
+      en: 'A platform for Aires y Destinos that centralizes flights, hotels, transportation, loans and other services. It includes company and supplier management, cost and billing tracking, bank movements, reporting and a client request portal.',
+    },
+    icon: Plane,
+    screenshots: [
+      '/projects/aires-dashboard.webp',
+      '/projects/aires-reports.webp',
+    ],
+    screenshotLayout: 'landscape',
+    screenshotLabels: [
+      { es: 'Dashboard de operaciones', en: 'Operations dashboard' },
+      { es: 'Reportes de servicios', en: 'Service reports' },
+    ],
+    screenshotNote: {
+      es: 'Capturas y video de la aplicación en un entorno de demostración con datos de ejemplo.',
+      en: 'Application screenshots and video from a demonstration environment with sample data.',
+    },
+    videoUrl: '/projects/aires-demo.mp4',
+    technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Recharts'],
+    features: {
+      es: ['Gestión de servicios', 'Facturación y costos', 'Reportes PDF y Excel', 'Movimientos bancarios', 'Portal de clientes', 'Gestión documental', 'PWA'],
+      en: ['Service management', 'Billing and costs', 'PDF and Excel reports', 'Bank movements', 'Client portal', 'Document management', 'PWA'],
+    },
   },
 ];
 
 // ============================================================
 
-export default function PortfolioCV() {
+export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal' | 'company' }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
   const { t, language } = useTranslation();
+  const heading = variant === 'company' ? t.spinedev.portfolio : t.cvPortfolio;
   const [currentProjectIndex, setCurrentProjectIndex] = useState(0);
-  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
+  const [selectedScreenshotIndex, setSelectedScreenshotIndex] = useState<number | null>(null);
+  const screenshotDialogRef = useRef<HTMLDialogElement>(null);
+  const videoDialogRef = useRef<HTMLDialogElement>(null);
+  const screenshotTouchStart = useRef<{ x: number; y: number } | null>(null);
 
   const currentProject = PROJECTS[currentProjectIndex];
+  const landscapeScreenshots = currentProject.screenshotLayout === 'landscape';
+  const hasVideoDemo = Boolean(currentProject.videoUrl && currentProject.screenshots.length > 0);
+  const currentFeatures = Array.isArray(currentProject.features)
+    ? currentProject.features
+    : currentProject.features[language];
+  const gallery = currentProject.screenshots.flatMap((src, index) => src ? [{
+    src,
+    index,
+    label: currentProject.screenshotLabels?.[index]?.[language] ?? `${currentProject.name} — ${index + 1}`,
+  }] : []);
+  const screenshotPosition = gallery.findIndex((image) => image.index === selectedScreenshotIndex);
+  const selectedScreenshot = gallery[screenshotPosition];
+  const isScreenshotModalOpen = screenshotPosition !== -1;
+  const isVideoModalOpen = selectedVideoUrl !== null;
+
+  useEffect(() => {
+    const dialog = isScreenshotModalOpen ? screenshotDialogRef.current : isVideoModalOpen ? videoDialogRef.current : null;
+    if (!dialog) return;
+
+    dialog.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isScreenshotModalOpen, isVideoModalOpen]);
+
+  const navigateScreenshot = (direction: number) => {
+    const nextPosition = (screenshotPosition + direction + gallery.length) % gallery.length;
+    setSelectedScreenshotIndex(gallery[nextPosition].index);
+  };
 
   const nextProject = () => {
     setCurrentProjectIndex((prev) => (prev + 1) % PROJECTS.length);
@@ -129,7 +202,6 @@ export default function PortfolioCV() {
   const openVideoModal = (videoUrl: string | null) => {
     if (videoUrl) {
       setSelectedVideoUrl(videoUrl);
-      setIsVideoModalOpen(true);
     }
   };
 
@@ -148,13 +220,13 @@ export default function PortfolioCV() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl sm:text-5xl font-display font-bold mb-4">
-            {t.cvPortfolio.title}{' '}
+            {heading.title}{' '}
             <span className="text-secondary-600 dark:text-secondary-400">
-              {t.cvPortfolio.titleHighlight}
+              {heading.titleHighlight}
             </span>
           </h2>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            {t.cvPortfolio.subtitle}
+            {heading.subtitle}
           </p>
         </motion.div>
 
@@ -230,30 +302,45 @@ export default function PortfolioCV() {
                       <span className="w-6 h-0.5 bg-gradient-to-r from-primary-500 to-secondary-500"></span>
                       {t.cvPortfolio.screenshots}
                     </h4>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className={`grid gap-3 ${landscapeScreenshots ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
                       {currentProject.screenshots.map((src, i) => (
-                        <div
-                          key={i}
-                          className="aspect-[9/16] rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 flex flex-col items-center justify-center gap-2 overflow-hidden"
-                        >
-                          {src ? (
-                            <img
-                              src={src}
-                              alt={`${currentProject.name} screenshot ${i + 1}`}
-                              className="w-full h-full object-contain"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <>
-                              <ImageIcon className="w-6 h-6 text-gray-400 dark:text-gray-500" />
-                              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-                                Screenshot {i + 1}
-                              </span>
-                            </>
+                        <figure key={i} className="min-w-0">
+                          <div className={`${landscapeScreenshots ? 'aspect-video' : 'aspect-[9/16]'} rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 flex flex-col items-center justify-center gap-2 overflow-hidden`}>
+                            {src ? (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedScreenshotIndex(i)}
+                                aria-haspopup="dialog"
+                                aria-label={`${language === 'es' ? 'Ampliar captura' : 'Enlarge screenshot'}: ${currentProject.screenshotLabels?.[i]?.[language] ?? `${currentProject.name} ${i + 1}`}`}
+                                className="block w-full h-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500"
+                              >
+                                <img
+                                  src={src}
+                                  alt={currentProject.screenshotLabels?.[i]?.[language] ?? `${currentProject.name} screenshot ${i + 1}`}
+                                  className="w-full h-full object-contain"
+                                  loading="lazy"
+                                />
+                              </button>
+                            ) : (
+                              <>
+                                <ImageIcon className="w-6 h-6 text-gray-400 dark:text-gray-500" />
+                                <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+                                  Screenshot {i + 1}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          {currentProject.screenshotLabels?.[i] && (
+                            <figcaption className="mt-2 text-sm text-gray-700 dark:text-gray-300 font-medium">
+                              {currentProject.screenshotLabels[i][language]}
+                            </figcaption>
                           )}
-                        </div>
+                        </figure>
                       ))}
                     </div>
+                    {currentProject.screenshotNote && (
+                      <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{currentProject.screenshotNote[language]}</p>
+                    )}
                   </div>
                 )}
 
@@ -282,10 +369,10 @@ export default function PortfolioCV() {
                 <div className="mb-6">
                   <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-2">
                     <span className="w-6 h-0.5 bg-gradient-to-r from-primary-500 to-secondary-500"></span>
-                    {t.cvPortfolio.demonstrates}
+                    {variant === 'company' ? t.spinedev.portfolio.features : t.cvPortfolio.demonstrates}
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {currentProject.features.map((feature) => (
+                    {currentFeatures.map((feature) => (
                       <span
                         key={feature}
                         className="px-3 py-1 bg-secondary-50 dark:bg-secondary-900/20 text-secondary-700 dark:text-secondary-300 rounded-full text-sm font-medium border border-secondary-200 dark:border-secondary-800"
@@ -297,9 +384,9 @@ export default function PortfolioCV() {
                 </div>
 
                 {/* Actions */}
+                {(hasVideoDemo || currentProject.githubUrl || currentProject.liveUrl) && (
                 <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:justify-center gap-3 sm:gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                  {/* Botón Ver demo solo para proyectos con screenshots (GeoReport) */}
-                  {currentProject.screenshots.length > 0 && (
+                  {hasVideoDemo && (
                     <button
                       onClick={() => openVideoModal(currentProject.videoUrl)}
                       className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-300 w-full sm:w-auto"
@@ -336,6 +423,7 @@ export default function PortfolioCV() {
                     </a>
                   )}
                 </div>
+                )}
 
                 {/* Project Indicators */}
                 {PROJECTS.length > 1 && (
@@ -380,72 +468,144 @@ export default function PortfolioCV() {
         </div>
       </div>
 
-      {/* Video Modal */}
-      <AnimatePresence>
-        {isVideoModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-            onClick={() => setIsVideoModalOpen(false)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t.cvPortfolio.watchDemo}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="relative w-full max-w-md bg-white dark:bg-gray-800 rounded-xl shadow-2xl overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
+      <dialog
+        ref={screenshotDialogRef}
+        aria-labelledby="portfolio-screenshot-title"
+        onClose={() => setSelectedScreenshotIndex(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        onKeyDown={(event) => {
+          if (gallery.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault();
+            navigateScreenshot(event.key === 'ArrowLeft' ? -1 : 1);
+          }
+        }}
+        className={`fixed inset-0 m-auto w-[calc(100%-2rem)] ${landscapeScreenshots ? 'max-w-7xl' : 'max-w-md'} max-h-[calc(100dvh-2rem)] overflow-hidden rounded-xl border-0 bg-white p-0 shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm dark:bg-gray-800`}
+      >
+        {selectedScreenshot && (
+          <>
+            <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+              <h3 id="portfolio-screenshot-title" className="font-semibold text-gray-900 dark:text-white">
+                {selectedScreenshot.label}
+              </h3>
+              <button
+                type="button"
+                onClick={() => screenshotDialogRef.current?.close()}
+                aria-label={t.cvPortfolio.closeModal}
+                className="shrink-0 rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div
+              className="flex touch-pan-y items-center justify-center bg-black"
+              onTouchStart={(event) => {
+                const touch = event.touches[0];
+                screenshotTouchStart.current = { x: touch.clientX, y: touch.clientY };
+              }}
+              onTouchEnd={(event) => {
+                const start = screenshotTouchStart.current;
+                screenshotTouchStart.current = null;
+                if (!start || gallery.length < 2) return;
+
+                const touch = event.changedTouches[0];
+                const dx = touch.clientX - start.x;
+                const dy = touch.clientY - start.y;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                  navigateScreenshot(dx < 0 ? 1 : -1);
+                }
+              }}
+              onTouchCancel={() => { screenshotTouchStart.current = null; }}
             >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                  {currentProject.name} — {t.cvPortfolio.watchDemo}
-                </h3>
+              <img
+                src={selectedScreenshot.src}
+                alt={selectedScreenshot.label}
+                className={`h-auto w-auto ${gallery.length > 1 ? 'max-h-[calc(100dvh-11rem)]' : 'max-h-[calc(100dvh-7rem)]'} max-w-full object-contain`}
+              />
+            </div>
+            {gallery.length > 1 && (
+              <div className="flex items-center justify-between gap-4 border-t border-gray-200 px-4 py-2 dark:border-gray-700">
                 <button
-                  onClick={() => setIsVideoModalOpen(false)}
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
-                  aria-label={t.cvPortfolio.closeModal}
+                  type="button"
+                  onClick={() => navigateScreenshot(-1)}
+                  aria-label={language === 'es' ? 'Imagen anterior' : 'Previous image'}
+                  className="inline-flex items-center gap-2 rounded-lg p-2 text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
                 >
-                  <X className="w-5 h-5" />
+                  <ChevronLeft className="h-5 w-5" />
+                  <span className="hidden text-sm sm:inline">{language === 'es' ? 'Anterior' : 'Previous'}</span>
+                </button>
+                <span className="text-sm font-medium tabular-nums text-gray-600 dark:text-gray-300" aria-live="polite">
+                  {screenshotPosition + 1} / {gallery.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigateScreenshot(1)}
+                  aria-label={language === 'es' ? 'Imagen siguiente' : 'Next image'}
+                  className="inline-flex items-center gap-2 rounded-lg p-2 text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                >
+                  <span className="hidden text-sm sm:inline">{language === 'es' ? 'Siguiente' : 'Next'}</span>
+                  <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
-
-              {/* Modal Body */}
-              <div className="bg-black flex items-center justify-center">
-                {selectedVideoUrl ? (
-                  isYouTubeUrl(selectedVideoUrl) ? (
-                    <div className="w-full aspect-video">
-                      <iframe
-                        src={selectedVideoUrl}
-                        className="w-full h-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        title="Project demo video"
-                      />
-                    </div>
-                  ) : (
-                    <video
-                      src={selectedVideoUrl}
-                      controls
-                      className="w-full max-h-[75vh] object-contain"
-                    />
-                  )
-                ) : (
-                  <div className="flex flex-col items-center gap-3 text-gray-400 dark:text-gray-500">
-                    <Play className="w-12 h-12" />
-                    <p className="font-medium">{t.cvPortfolio.videoPlaceholder}</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
+            )}
+          </>
         )}
-      </AnimatePresence>
+      </dialog>
+
+      {/* Video Modal */}
+      <dialog
+        ref={videoDialogRef}
+        aria-labelledby="portfolio-video-title"
+        onClose={() => setSelectedVideoUrl(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className={`fixed inset-0 m-auto w-[calc(100%-2rem)] ${landscapeScreenshots ? 'max-w-6xl' : 'max-w-md'} max-h-[calc(100dvh-2rem)] overflow-hidden rounded-xl border-0 bg-white p-0 shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-sm dark:bg-gray-800`}
+      >
+        {selectedVideoUrl && (
+          <>
+            <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+              <h3 id="portfolio-video-title" className="font-semibold text-gray-900 dark:text-white">
+                {currentProject.name} — {t.cvPortfolio.watchDemo}
+              </h3>
+              <button
+                type="button"
+                onClick={() => videoDialogRef.current?.close()}
+                className="shrink-0 rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                aria-label={t.cvPortfolio.closeModal}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex items-center justify-center bg-black">
+              {isYouTubeUrl(selectedVideoUrl) ? (
+                <div className="aspect-video w-full">
+                  <iframe
+                    src={selectedVideoUrl}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title={t.cvPortfolio.watchDemo}
+                  />
+                </div>
+              ) : (
+                <video
+                  src={selectedVideoUrl}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="max-h-[calc(100dvh-7rem)] w-full object-contain"
+                />
+              )}
+            </div>
+          </>
+        )}
+      </dialog>
     </section>
   );
+}
+
+export default function PortfolioCV() {
+  return <ProjectPortfolio />;
 }

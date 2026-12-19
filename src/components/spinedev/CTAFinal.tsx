@@ -1,15 +1,14 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "../../hooks/useTranslation";
-import { Calendar } from "lucide-react";
-import BookingModal from "../BookingModal";
+import { MessageCircle } from "lucide-react";
+import { getBookingWhatsAppUrl } from "../../utils/booking";
 
 export default function CTAFinal() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   return (
     <section id="contacto" className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white to-gray-50 dark:from-gray-950 dark:to-gray-900">
@@ -62,24 +61,24 @@ export default function CTAFinal() {
             </motion.div>
 
             {/* Botón */}
-            <motion.button
+            <motion.a
               initial={{ opacity: 0, scale: 0.9 }}
               animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.6, delay: 0.5 }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setIsBookingOpen(true)}
+              href={getBookingWhatsAppUrl(language)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-10 py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 font-bold text-lg group"
             >
-              <Calendar className="w-6 h-6 group-hover:scale-110 transition-transform duration-300" />
+              <MessageCircle className="w-6 h-6 group-hover:scale-110 transition-transform duration-300" />
               {t.spinedev.booking.button}
-            </motion.button>
+            </motion.a>
           </motion.div>
         </div>
       </div>
 
-      {/* Booking Modal */}
-      <BookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
     </section>
   );
 }

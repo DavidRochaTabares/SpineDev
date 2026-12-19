@@ -1,0 +1,21 @@
+Technology logo sources
+
+AWS service icons: Amazon Web Services, distributed by the AWS Icons for PlantUML project.
+https://aws.amazon.com/architecture/icons/
+https://github.com/awslabs/aws-icons-for-plantuml
+License: see LICENSE-aws-icons.txt.
+
+Devicon logos, including the AWS wordmark: Devicon contributors.
+https://github.com/devicons/devicon
+License: see LICENSE-devicon.txt.
+
+OpenStreetMap logo: Ken Vermette, based on the earlier OpenStreetMap logo.
+https://commons.wikimedia.org/wiki/File:Openstreetmap_logo.svg
+Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported:
+https://creativecommons.org/licenses/by-sa/3.0/
+The image is distributed unmodified.
+
+Astro icon: Astro brand assets.
+https://astro.build/press/
+
+Product names, logos, and trademarks belong to their respective owners.
