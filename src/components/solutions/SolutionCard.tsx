@@ -37,12 +37,12 @@ export default function SolutionCard({ solution, language, onClick, index }: Sol
         )}
 
         {/* Contenido */}
-        <div className="relative p-8 space-y-6">
+        <div className="relative p-4 sm:p-8 space-y-4 sm:space-y-6">
           {/* Icono, Título y descripción en horizontal */}
           <div className="flex gap-4">
             {/* Icono */}
-            <div className={`flex-shrink-0 p-4 bg-gradient-to-br ${solution.gradient} rounded-2xl group-hover:scale-110 transition-transform duration-300 h-fit`}>
-              <Icon className="w-8 h-8 text-white" />
+            <div className={`flex-shrink-0 p-3 sm:p-4 bg-gradient-to-br ${solution.gradient} rounded-2xl group-hover:scale-110 transition-transform duration-300 h-fit`}>
+              <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
             </div>
 
             {/* Título y descripción */}
@@ -99,7 +99,7 @@ export default function SolutionCard({ solution, language, onClick, index }: Sol
           </div>
 
           {/* Botón ver solución */}
-          <div className="pt-4">
+          <div className="pt-0 sm:pt-4">
             <div className="flex items-center justify-center gap-2 w-full px-6 py-3 bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg group-hover:scale-105 transition-all">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />

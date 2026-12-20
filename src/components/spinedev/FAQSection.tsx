@@ -21,7 +21,7 @@ function FAQItem({ faq, index, language }: { faq: (typeof faqs)[0]; index: numbe
     >
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between py-6 text-left group"
+        className="w-full flex items-center justify-between py-4 sm:py-6 text-left group"
       >
         <span className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors pr-4">
           {faq.question[language]}
@@ -41,7 +41,7 @@ function FAQItem({ faq, index, language }: { faq: (typeof faqs)[0]; index: numbe
         transition={{ duration: 0.3 }}
         className="overflow-hidden"
       >
-        <p className="pb-6 text-gray-600 dark:text-gray-300 leading-relaxed">
+        <p className="pb-4 sm:pb-6 text-gray-600 dark:text-gray-300 leading-relaxed">
           {faq.answer[language]}
         </p>
       </motion.div>
@@ -55,14 +55,14 @@ export default function FAQSection() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section id="faq" className="py-16 sm:py-20 lg:py-24 bg-gray-50 dark:bg-gray-900">
+    <section id="faq" className="py-10 sm:py-20 lg:py-24 bg-gray-50 dark:bg-gray-900">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           ref={ref}
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-8 sm:mb-16"
         >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold mb-4">
             {t.spinedev.faq.title}{" "}
@@ -70,7 +70,7 @@ export default function FAQSection() {
               {t.spinedev.faq.titleHighlight}
             </span>
           </h2>
-          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             {t.spinedev.faq.subtitle}
           </p>
         </motion.div>
@@ -85,7 +85,7 @@ export default function FAQSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-12 text-center"
+          className="mt-8 sm:mt-12 text-center"
         >
           <div className="bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 rounded-2xl p-8 sm:p-10 border border-primary-200 dark:border-primary-800">
             <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-3">
@@ -100,7 +100,7 @@ export default function FAQSection() {
               href={getBookingWhatsAppUrl(language)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-10 py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-xl font-bold rounded-xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300"
+              className="inline-flex items-center gap-3 px-6 py-3 sm:px-10 sm:py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-base sm:text-xl font-bold rounded-xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300"
             >
               {t.spinedev.faq.contactUs}
               <ArrowRight className="w-6 h-6" />

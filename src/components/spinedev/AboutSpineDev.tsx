@@ -21,14 +21,14 @@ export default function AboutSpineDev() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section id="sobre-spinedev" className="py-16 sm:py-20 lg:py-24 bg-white dark:bg-gray-950">
+    <section id="sobre-spinedev" className="py-10 sm:py-20 lg:py-24 bg-white dark:bg-gray-950">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto" ref={ref}>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="grid md:grid-cols-3 gap-8 mb-12"
+            className="grid md:grid-cols-3 gap-5 sm:gap-8 mb-6 sm:mb-12"
           >
             {aboutSpineDev.values.map((value, index) => {
               const Icon = valueIcons[value.title.es] || Shield;
@@ -74,11 +74,11 @@ export default function AboutSpineDev() {
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
             transition={{ duration: 0.6, delay: 0.6 }}
-            className="grid grid-cols-3 gap-8 bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl border border-gray-100 dark:border-gray-700"
+            className="grid grid-cols-3 gap-3 sm:gap-8 bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-8 shadow-xl border border-gray-100 dark:border-gray-700"
           >
             {aboutSpineDev.stats.map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-4xl font-bold text-primary-600 dark:text-primary-400 mb-2">
+                <div className="text-2xl sm:text-4xl font-bold text-primary-600 dark:text-primary-400 mb-2">
                   {stat.value}
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">
@@ -93,13 +93,13 @@ export default function AboutSpineDev() {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6, delay: 0.8 }}
-            className="mt-12 text-center"
+            className="mt-8 sm:mt-12 text-center"
           >
             <a
               href={getBookingWhatsAppUrl(language)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-8 py-4 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-lg font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+              className="inline-flex items-center gap-3 px-6 py-3 sm:px-8 sm:py-4 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-lg font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
             >
               {language === 'es' ? '¡Trabajemos juntos!' : 'Let\'s work together!'}
               <ArrowRight className="w-6 h-6" />

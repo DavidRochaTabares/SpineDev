@@ -209,7 +209,7 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
     url.includes('youtube.com') || url.includes('youtu.be');
 
   return (
-    <section id="portafolio" className="py-24 bg-white dark:bg-gray-950">
+    <section id="portafolio" className="py-10 sm:py-24 bg-white dark:bg-gray-950">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
@@ -217,15 +217,15 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-8 sm:mb-16"
         >
-          <h2 className="text-4xl sm:text-5xl font-display font-bold mb-4">
+          <h2 className="text-3xl sm:text-5xl font-display font-bold mb-4">
             {heading.title}{' '}
             <span className="text-secondary-600 dark:text-secondary-400">
               {heading.titleHighlight}
             </span>
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             {heading.subtitle}
           </p>
         </motion.div>
@@ -262,14 +262,14 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
               transition={{ duration: 0.3 }}
               className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-200 dark:border-gray-700 overflow-hidden"
             >
-              <div className="p-6 sm:p-8">
+              <div className="p-4 sm:p-8">
                 {/* Project Header */}
                 <div className="flex items-start gap-4 mb-4">
                   <div className="p-3 bg-primary-600 dark:bg-primary-500 rounded-lg flex-shrink-0">
                     <currentProject.icon className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-2xl font-display font-bold text-gray-900 dark:text-white mb-1">
+                    <h3 className="text-xl sm:text-2xl font-display font-bold text-gray-900 dark:text-white mb-1">
                       {currentProject.name}
                     </h3>
                     <p className="text-primary-600 dark:text-primary-400 font-semibold">
@@ -279,12 +279,12 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
                 </div>
 
                 {/* Description */}
-                <p className="text-gray-600 dark:text-gray-300 mb-6">
+                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 mb-4 sm:mb-6">
                   {currentProject.description[language]}
                 </p>
 
                 {/* Technologies */}
-                <div className="flex flex-wrap gap-2 mb-6">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-6">
                   {currentProject.technologies.map((tech) => (
                     <span
                       key={tech}
@@ -297,12 +297,12 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
 
                 {/* Screenshots (solo para proyectos con screenshots) */}
                 {currentProject.screenshots.length > 0 && (
-                  <div className="mb-6">
+                  <div className="mb-4 sm:mb-6">
                     <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-2">
                       <span className="w-6 h-0.5 bg-gradient-to-r from-primary-500 to-secondary-500"></span>
                       {t.cvPortfolio.screenshots}
                     </h4>
-                    <div className={`grid gap-3 ${landscapeScreenshots ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
+                    <div className={`grid gap-2 sm:gap-3 ${landscapeScreenshots ? 'grid-cols-2' : 'grid-cols-4'}`}>
                       {currentProject.screenshots.map((src, i) => (
                         <figure key={i} className="min-w-0">
                           <div className={`${landscapeScreenshots ? 'aspect-video' : 'aspect-[9/16]'} rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 flex flex-col items-center justify-center gap-2 overflow-hidden`}>
@@ -346,7 +346,7 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
 
                 {/* Video Preview (solo para proyectos sin screenshots) */}
                 {currentProject.screenshots.length === 0 && currentProject.videoUrl && (
-                  <div className="mb-6">
+                  <div className="mb-4 sm:mb-6">
                     <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-2">
                       <span className="w-6 h-0.5 bg-gradient-to-r from-primary-500 to-secondary-500"></span>
                       {language === 'es' ? 'Vista Previa' : 'Preview'}
@@ -366,7 +366,7 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
                 )}
 
                 {/* What it demonstrates */}
-                <div className="mb-6">
+                <div className="mb-4 sm:mb-6">
                   <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-2">
                     <span className="w-6 h-0.5 bg-gradient-to-r from-primary-500 to-secondary-500"></span>
                     {variant === 'company' ? t.spinedev.portfolio.features : t.cvPortfolio.demonstrates}
@@ -385,11 +385,11 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
 
                 {/* Actions */}
                 {(hasVideoDemo || currentProject.githubUrl || currentProject.liveUrl) && (
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:justify-center gap-3 sm:gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex flex-row flex-wrap items-stretch sm:justify-center gap-3 sm:gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
                   {hasVideoDemo && (
                     <button
                       onClick={() => openVideoModal(currentProject.videoUrl)}
-                      className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-300 w-full sm:w-auto"
+                      className="flex items-center justify-center gap-2 px-6 py-3 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex-1 sm:flex-none sm:w-auto"
                       aria-label={t.cvPortfolio.watchDemo}
                     >
                       <Play className="w-5 h-5" />
@@ -401,7 +401,7 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
                       href={currentProject.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-lg hover:border-primary-500 dark:hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 w-full sm:w-auto"
+                      className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-lg hover:border-primary-500 dark:hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 flex-1 sm:flex-none sm:w-auto"
                     >
                       <Github className="w-5 h-5" />
                       {t.cvPortfolio.viewCode}
@@ -427,7 +427,7 @@ export function ProjectPortfolio({ variant = 'personal' }: { variant?: 'personal
 
                 {/* Project Indicators */}
                 {PROJECTS.length > 1 && (
-                  <div className="flex justify-center gap-2 mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex justify-center gap-2 mt-4 pt-4 sm:mt-6 sm:pt-6 border-t border-gray-200 dark:border-gray-700">
                     {PROJECTS.map((_, index) => (
                       <button
                         key={index}

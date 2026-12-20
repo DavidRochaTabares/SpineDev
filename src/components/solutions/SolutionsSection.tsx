@@ -83,7 +83,7 @@ export default function SolutionsSection() {
       <section 
         id="soluciones" 
         ref={ref}
-        className="py-20 sm:py-24 lg:py-32 bg-gray-50 dark:bg-gray-900"
+        className="py-10 sm:py-24 lg:py-32 bg-gray-50 dark:bg-gray-900"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
@@ -91,7 +91,7 @@ export default function SolutionsSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-8 sm:mb-16"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
@@ -110,7 +110,7 @@ export default function SolutionsSection() {
               </span>
             </h2>
             
-            <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            <p className="text-base sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
               {language === 'es' 
                 ? 'Descubre cómo podemos transformar tu negocio con tecnología de vanguardia. Explora nuestras categorías de soluciones.'
                 : 'Discover how we can transform your business with cutting-edge technology. Explore our solution categories.'}
@@ -257,7 +257,7 @@ export default function SolutionsSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6, delay: 0.8 }}
-            className="mt-16 text-center"
+            className="mt-8 sm:mt-16 text-center"
           >
             <div className="bg-gradient-to-r from-primary-50 to-secondary-50 dark:from-primary-900/20 dark:to-secondary-900/20 rounded-2xl p-8 sm:p-12 border border-primary-200 dark:border-primary-800">
               <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
@@ -274,7 +274,7 @@ export default function SolutionsSection() {
                 href={getBookingWhatsAppUrl(language)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-10 py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-xl font-bold rounded-xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300"
+                className="inline-flex items-center gap-3 px-6 py-3 sm:px-10 sm:py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white text-base sm:text-xl font-bold rounded-xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300"
               >
                 {language === 'es' ? '¡Cuéntanos tu proyecto!' : 'Tell us about your project!'}
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

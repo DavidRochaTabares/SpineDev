@@ -11,7 +11,7 @@ export default function CTAFinal() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section id="contacto" className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white to-gray-50 dark:from-gray-950 dark:to-gray-900">
+    <section id="contacto" className="py-10 sm:py-20 lg:py-24 bg-gradient-to-b from-white to-gray-50 dark:from-gray-950 dark:to-gray-900">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div
           ref={ref}
@@ -38,7 +38,7 @@ export default function CTAFinal() {
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-8"
+              className="text-base sm:text-xl text-gray-600 dark:text-gray-300 mb-8"
             >
               {t.spinedev.booking.description}
             </motion.p>
@@ -48,7 +48,7 @@ export default function CTAFinal() {
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="grid sm:grid-cols-3 gap-4 mb-10 max-w-2xl mx-auto"
+              className="grid sm:grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-10 max-w-2xl mx-auto"
             >
               {t.spinedev.booking.benefits.map((benefit: string, index: number) => (
                 <div key={index} className="flex items-start gap-2 text-left">
@@ -70,7 +70,7 @@ export default function CTAFinal() {
               href={getBookingWhatsAppUrl(language)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-10 py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 font-bold text-lg group"
+              className="inline-flex items-center gap-3 px-6 py-3 sm:px-10 sm:py-5 bg-secondary-600 hover:bg-secondary-700 dark:bg-secondary-500 dark:hover:bg-secondary-600 text-white rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 font-bold text-lg group"
             >
               <MessageCircle className="w-6 h-6 group-hover:scale-110 transition-transform duration-300" />
               {t.spinedev.booking.button}
