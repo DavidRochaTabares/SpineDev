@@ -1,14 +1,14 @@
-const CACHE_NAME = 'spinedev-v2';
-const RUNTIME_CACHE = 'spinedev-runtime-v2';
+const CACHE_NAME = 'spinedev-v3';
+const RUNTIME_CACHE = 'spinedev-runtime-v3';
 
 // Recursos críticos para cachear durante la instalación
 const PRECACHE_URLS = [
   '/',
   '/manifest.json',
-  '/icons/spinedev-v2-192.png',
-  '/icons/spinedev-v2-512.png',
-  '/icons/spinedev-v2-maskable.png',
-  '/icons/spinedev-v2-180.png',
+  '/icons/spinedev-v3-192.png',
+  '/icons/spinedev-v3-512.png',
+  '/icons/spinedev-v3-maskable.png',
+  '/icons/spinedev-v3-180.png',
 ];
 
 // Instalación del Service Worker

@@ -8,7 +8,7 @@ export default function HeroSpineDev() {
   return (
     <section
       id="inicio"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16"
+      className="relative min-h-[min(75svh,600px)] sm:min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-16 sm:pt-16 sm:pb-0"
     >
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary-400/20 rounded-full blur-3xl animate-float"></div>
@@ -44,7 +44,7 @@ export default function HeroSpineDev() {
               damping: 16,
               delay: 0.15,
             }}
-            className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold mb-6 text-balance"
+            className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold mb-6 text-balance"
           >
             {t.spinedev.hero.title}{" "}
             <span className="text-secondary-600 dark:text-secondary-400">
@@ -61,7 +61,7 @@ export default function HeroSpineDev() {
               damping: 16,
               delay: 0.28,
             }}
-            className="text-base sm:text-lg lg:text-xl text-gray-600 dark:text-gray-300 mb-10 max-w-3xl mx-auto text-balance"
+            className="text-base sm:text-lg lg:text-xl text-gray-600 dark:text-gray-300 mb-6 sm:mb-10 max-w-3xl mx-auto text-balance"
           >
             {t.spinedev.hero.description}
           </motion.p>
@@ -79,7 +79,7 @@ export default function HeroSpineDev() {
           >
             <a
               href="#soluciones"
-              className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 font-bold text-lg"
+              className="group inline-flex items-center justify-center gap-3 px-6 py-3 sm:px-8 sm:py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 font-bold text-lg"
             >
               <span>{language === 'es' ? 'Explorar Soluciones' : 'Explore Solutions'}</span>
               <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-2 transition-transform duration-300" />
@@ -90,7 +90,7 @@ export default function HeroSpineDev() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.6 }}
-            className="mt-12 flex items-center justify-center gap-8 text-sm text-gray-600 dark:text-gray-400"
+            className="mt-6 sm:mt-12 flex items-center justify-center gap-8 text-sm text-gray-600 dark:text-gray-400"
           >
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
@@ -102,9 +102,9 @@ export default function HeroSpineDev() {
         </div>
       </div>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+      <div className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
         <a
-          href="#problemas"
+          href="#soluciones"
           className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
         >
           <svg
