@@ -1,12 +1,14 @@
-const CACHE_NAME = 'spinedev-v1';
-const RUNTIME_CACHE = 'spinedev-runtime-v1';
+const CACHE_NAME = 'spinedev-v2';
+const RUNTIME_CACHE = 'spinedev-runtime-v2';
 
 // Recursos críticos para cachear durante la instalación
 const PRECACHE_URLS = [
-  '/spinedev',
-  '/david-rocha',
+  '/',
   '/manifest.json',
-  '/favicon.png',
+  '/icons/spinedev-v2-192.png',
+  '/icons/spinedev-v2-512.png',
+  '/icons/spinedev-v2-maskable.png',
+  '/icons/spinedev-v2-180.png',
 ];
 
 // Instalación del Service Worker
@@ -72,7 +74,7 @@ self.addEventListener('fetch', (event) => {
             
             // Si no hay caché, mostrar página offline
             if (event.request.mode === 'navigate') {
-              return caches.match('/spinedev');
+              return caches.match('/');
             }
           });
         });
